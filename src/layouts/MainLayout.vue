@@ -1,81 +1,86 @@
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+  <!-- list -->
+  <q-list bordered style="max-width: 500px; margin: 0 auto">
+    <q-item>
+      <q-item-section>
+        <q-item-label style="font-size: 20px">Players</q-item-label>
+      </q-item-section>
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+      <q-item-section side>
+        <q-btn label="Add Player" style="font-size: 12px" @click="addUserPrompt = true" />
+      </q-item-section>
+    </q-item>
 
-        <div>Quasar v{{ $q.version }}</div>
-      </q-toolbar>
-    </q-header>
+    <q-item v-for="(user, index) in data" :key="index">
+      <!-- user & user info -->
+      <q-item-section>
+        <q-item-label>{{ user.name }}</q-item-label>
+        <q-item-label caption>{{ user.age }}</q-item-label>
+      </q-item-section>
+      <!--Side Buttons-->
+      <q-item-section side>
+        <div class="q-gutter-xs">
+          <q-btn size="12px" label="Add" />
+          <q-btn size="12px" label="Delete" @click="deleteUser(index)" />
+        </div>
+      </q-item-section>
+    </q-item>
+  </q-list>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
+  <!-- dialog -->
+  <q-dialog v-model="addUserPrompt">
+    <q-card style="min-width: 500px">
+      <q-card-section>
+        <div class="text-h6">Add Player</div>
+      </q-card-section>
 
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
-      </q-list>
-    </q-drawer>
+      <q-card-section>
+        <q-input
+          rounded
+          filled
+          v-model="newName"
+          style="max-width: 350px; margin-bottom: 16px"
+          label="Enter Name"
+        />
+        <q-input
+          rounded
+          filled
+          v-model.number="newAge"
+          type="number"
+          style="max-width: 100px"
+          label="Enter Age"
+        />
+      </q-card-section>
 
-    <q-page-container>
-      <router-view />
-    </q-page-container>
-  </q-layout>
+      <q-card-actions align="right">
+        <q-btn label="Cancel" @click="addUserPrompt = false" />
+        <q-btn label="Add" @click="addUser" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script setup>
+import { User } from 'src/scripts/User'
 import { ref } from 'vue'
-import EssentialLink from 'components/EssentialLink.vue'
 
-const linksList = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
-  },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
-]
+const addUserPrompt = ref(false)
 
-const leftDrawerOpen = ref(false)
+const data = ref([])
 
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
+const newName = ref('')
+const newAge = ref()
+
+function addUser() {
+  const user = new User(newName.value, newAge.value)
+  data.value.push(user)
+  newName.value = ''
+  newAge.value = null
+  addUserPrompt.value = false
+}
+
+function deleteUser(index) {
+  data.value.splice(index, 1)
 }
 </script>
+<style scoped></style>
